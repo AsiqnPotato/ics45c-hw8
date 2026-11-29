@@ -112,6 +112,18 @@ std::istream& operator>>(std::istream& in, Student& s) {
 	return in;
 }
 
+void Gradebook::validate() const {
+	std::for_each(students.begin(), students.end(), [](const Student& s) { s.validate(); });
+}
+
+void Gradebook::compute_grades() const {
+	std::for_each(students.begin(), students.end(), [](const Student& s) { s.compute_grade(); });
+}
+
+void Gradebook::sort() {
+	std::sort(students.begin(), students.end());
+}
+
 std::istream& operator>>(std::istream& in, Gradebook& b) {
 	b.students.clear();
 
