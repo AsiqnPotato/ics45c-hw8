@@ -2,6 +2,7 @@
 
 #include <sstream>
 #include <string>
+#include <iostream>
 
 std::istream& operator>>(std::istream& in, Student& s) {
 	std::string line;
@@ -38,4 +39,27 @@ std::istream& operator>>(std::istream& in, Gradebook& b) {
 	}
 
 	return in;
+}
+
+std::ostream& operator<<(std::ostream& out, const Student& s) {
+	out << s.last_name << ", " << s.first_name << " | quizzes:";
+	for (int q : s.quiz) {
+		out << ' ' << q;
+	}
+
+	out << " | hw:";
+	for (int h : s.hw) {
+		out << ' ' << h;
+	}
+
+	out << " | final: " << s.final_score;
+	return out;
+}
+
+std::ostream& operator<<(std::ostream& out, const Gradebook& b) {
+	for (const Student& s : b.students) {
+		out << s << '\n';
+	}
+	return out;
+}
 }
