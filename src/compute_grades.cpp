@@ -3,6 +3,12 @@
 #include <sstream>
 #include <string>
 #include <iostream>
+#include <algorithm>
+#include <cmath>
+#include <numeric>
+#include <stdexcept>
+#include <tuple>
+
 
 namespace {
 
@@ -24,6 +30,10 @@ std::string to_letter_grade(int score) {
 	if (score >= 63) return "D";
 	if (score >= 60) return "D-";
 	return "F";
+}
+
+int round_to_int(double val) {
+	return static_cast<int>(std::floor(val + 0.5));
 }
 
 }
@@ -155,9 +165,19 @@ std::ostream& operator<<(std::ostream& out, const Student& s) {
 }
 
 std::ostream& operator<<(std::ostream& out, const Gradebook& b) {
-	for (const Student& s : b.students) {
-		out << s << '\n';
-	}
-	return out;
+	std::for_each(b.students.begin(), b.students.end(), [&out](const Student& s) { out << s << '\n'; });
 }
 
+std::ostream& operator<<(std::ostream& out, const Student& s) {
+	const int hw_display = round_to_int(s.hw_avg);
+	const int qz_display = round_to_int(s.quiz_avg);
+	const int final_display = round_to_int(s.final_score);
+
+	out << std::left << std::setw(8) << "Name:" << s.first_name << ' ' << s.last_name << '\n'
+		<< std::left << std::setw(8) << "HW Ave:" << hw_display << '\n'
+		<< std::left << std::setw(8) << "QZ Ave:" << qz_display << '\n'
+		<< std::left << std::setw(8) << "Final:" << final_display << '\n'
+		<< std::left << std::setw(8) << "Total:" << s.course_score << '\n'
+		<< std::left << std::setw(8) << "Grade:" << s.course_grade << '\n';
+	return out;
+}
