@@ -45,13 +45,13 @@ void Student::validate() const {
 	}
 
 	const auto bad_hw = std::find_if(hw.begin(), hw.end(), is_outside_0_to_100);
-	if (bad_hw != hw.end) {
+	if (bad_hw != hw.end()) {
 		throw std::domain_error("Error: invalid percentage " + std::to_string(*bad_hw));
 	}
 
 	if (final_score < 0.0 || final_score > 100.0) {
 		const int bad_final = static_cast<int>(std::round(final_score));
-		throw std::domain error("Error: invalid percentage " + std::to_string(bad_final));
+		throw std::domain_error("Error: invalid percentage " + std::to_string(bad_final));
 	}
 }
 
@@ -62,12 +62,7 @@ void Student::compute_quiz_avg() {
 	}
 
 	const double sum = std::accumulate(quiz.begin(), quiz.end(), 0.0);
-	if (quiz.size() >= 2) {
-		const int lowest = *std::min_element(quiz.begin(), quiz.end());
-		quiz_avg = (sum - static_cast<double>(lowest)) / static_cast<double>(quiz.size() - 1);
-	} else {
-		quiz_avg = sum;
-	}
+	quiz_avg = sum / static_cast<double>(quiz.size());
 }
 
 void Student::compute_hw_avg() {
@@ -109,7 +104,7 @@ std::istream& operator>>(std::istream& in, Student& s) {
 	s = Student{};
 
 	std::istringstream iss{line};
-	if(!(iss >> s.last_name >> s.firstname)) {
+	if(!(iss >> s.last_name >> s.first_name)) {
 		in.setstate(std::ios::failbit);
 		return in;
 	}
@@ -126,8 +121,8 @@ void Gradebook::validate() const {
 	std::for_each(students.begin(), students.end(), [](const Student& s) { s.validate(); });
 }
 
-void Gradebook::compute_grades() const {
-	std::for_each(students.begin(), students.end(), [](const Student& s) { s.compute_grade(); });
+void Gradebook::compute_grades() {
+	std::for_each(students.begin(), students.end(), [](Student& s) { s.compute_grade(); });
 }
 
 void Gradebook::sort() {
@@ -149,7 +144,7 @@ std::istream& operator>>(std::istream& in, Gradebook& b) {
 	return in;
 }
 
-std::ostream& operator<<(std::ostream& out, const Student& s) {
+std::ostream& operator<<(std::ostream& out, Student& s) {
 	out << s.last_name << ", " << s.first_name << " | quizzes:";
 	for (int q : s.quiz) {
 		out << ' ' << q;

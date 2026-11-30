@@ -23,7 +23,7 @@ private:
 	std::string first_name = "Missing";
 	std::vector<int> quiz;
 	std::vector<int> hw;
-	double final_score 0.0;
+	double final_score = 0.0;
 
 	double quiz_avg;
 	double hw_avg;
