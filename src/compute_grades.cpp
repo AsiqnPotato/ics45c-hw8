@@ -8,6 +8,8 @@
 #include <numeric>
 #include <stdexcept>
 #include <tuple>
+#include <iomanip>
+#include <ostream>
 
 
 namespace {
@@ -95,28 +97,6 @@ bool Student::operator==(const Student& other) const {
 	return (*this <=> other) == 0;
 }
 
-std::istream& operator>>(std::istream& in, Student& s) {
-	std::string line;
-	if (!std::getline(in, line)) {
-		return in;
-	}
-
-	s = Student{};
-
-	std::istringstream iss{line};
-	if(!(iss >> s.last_name >> s.first_name)) {
-		in.setstate(std::ios::failbit);
-		return in;
-	}
-
-	int score = 0;
-	while (iss >> score) {
-		s.quiz.push_back(score);
-	}
-
-	return in;
-}
-
 void Gradebook::validate() const {
 	std::for_each(students.begin(), students.end(), [](const Student& s) { s.validate(); });
 }
@@ -144,23 +124,78 @@ std::istream& operator>>(std::istream& in, Gradebook& b) {
 	return in;
 }
 
-std::ostream& operator<<(std::ostream& out, Student& s) {
-	out << s.last_name << ", " << s.first_name << " | quizzes:";
-	for (int q : s.quiz) {
-		out << ' ' << q;
+std::istream& operator>>(std::istream& in, Student& s) {
+	s = Student{};
+	s.first_name = "Missing";
+	s.last_name = "Name";
+
+	bool read_line = false;
+	bool name_seen = false;
+	std::string line;
+
+	while (std::getline(in, line)) {
+		if (!line.empty() && line.back() == '\r') {
+			line.pop_back();
+		}
+
+		if (line.empty()) {
+			if (read_line) {
+				break;
+			}
+			continue;
+		}
+
+		read_line = true;
+		std::istringstream iss{line};
+		std::string keyword;
+		if(!(iss >> keyword)) {
+			continue;
+		}
+
+		if (keyword == "Name") {
+			name_seen = true;
+			std::string first;
+			if (iss >> first) {
+				s.first_name = first;
+				std::string rest;
+				std::getline(iss >> std::ws, rest);
+				if(!rest.empty()) {
+					s.last_name = rest;
+				} else {
+					s.last_name.clear();
+				}
+			}
+		} else if (keyword == "Quiz") {
+			s.quiz.clear();
+			int score = 0;
+			while (iss >> score) {
+				s.quiz.push_back(score);
+			}
+		} else if (keyword == "HW") {
+			s.hw.clear();
+			int score = 0;
+			while (iss >> score) {
+				s.final_score = score;
+			}
+		}
 	}
 
-	out << " | hw:";
-	for (int h : s.hw) {
-		out << ' ' << h;
+	if (!read_line) {
+		in.setstate(std::ios::failbit);
+		return in;
 	}
 
-	out << " | final: " << s.final_score;
-	return out;
+	if (!name_seen) {
+		s.first_name = "Missing";
+		s.last_name = "Name";
+	}
+
+	return in;
 }
 
 std::ostream& operator<<(std::ostream& out, const Gradebook& b) {
 	std::for_each(b.students.begin(), b.students.end(), [&out](const Student& s) { out << s << '\n'; });
+	return out;
 }
 
 std::ostream& operator<<(std::ostream& out, const Student& s) {

@@ -16,7 +16,6 @@ void split_odd_even(std::istream& numbers, std::ostream& odds, std::ostream& eve
 	
 	odds << '\n';
 
-	bool first_even = true;
 	std::copy_if(values.begin(), values.end(), std::ostream_iterator<int>(evens, "\n"),
 				 [](int n) { return n % 2 == 0; });
 }

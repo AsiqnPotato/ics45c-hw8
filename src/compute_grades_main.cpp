@@ -9,8 +9,6 @@ int main() {
 	Gradebook b;
 	gradebook >> b;
 
-	cout << b;
-
 	b.validate();
 	b.compute_grades();
 	b.sort();
