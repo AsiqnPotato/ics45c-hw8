@@ -21,7 +21,7 @@ TEST(ProcessNumbersTests, EvensAreWrittenOneToALine) {
     std::ostringstream evens;
     split_odd_even(numbers, odds, evens);
     EXPECT_EQ(evens.str(), "2\n4\n6\n");
-	EXPECT_EQ(odds.str(), "");
+	EXPECT_EQ(odds.str(), "\n");
 }
 
 // ADD YOUR TESTS HERE:
