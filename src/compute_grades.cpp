@@ -64,7 +64,12 @@ void Student::compute_quiz_avg() {
 	}
 
 	const double sum = std::accumulate(quiz.begin(), quiz.end(), 0.0);
-	quiz_avg = sum / static_cast<double>(quiz.size());
+	if (quiz.size() >= 2) {
+		const auto lowest = std::min_element(quiz.begin(), quiz.end());
+		quiz_avg = (sum - static_cast<double>(*lowest)) / static_cast<double>(quiz.size() - 1);
+	} else {
+		quiz_avg = sum / static_cast<double>(quiz.size());
+	}
 }
 
 void Student::compute_hw_avg() {
@@ -175,6 +180,11 @@ std::istream& operator>>(std::istream& in, Student& s) {
 			s.hw.clear();
 			int score = 0;
 			while (iss >> score) {
+				s.hw.push_back(score);
+			}
+		} else if (keyword == "Final") {
+			double score = 0.0;
+			if (iss >> score) {
 				s.final_score = score;
 			}
 		}
